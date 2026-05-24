@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIMO World Builder</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(135deg,#00b89412,#00b89405); min-height:100vh; }
+        .wrap { max-width:800px; width:92%; margin:2rem auto; }
+        .hdr { text-align:center; margin-bottom:2rem; }
+        .hdr h1 { font-size:2.4rem; color:#00b894; }
+        .hdr p { color:#666; font-size:1.05rem; margin-top:.4rem; }
+        .card { background:#fff; border-radius:16px; padding:2rem; box-shadow:0 4px 24px rgba(0,0,0,.08); margin-bottom:1.5rem; }
+        label { display:block; font-weight:600; margin-bottom:.5rem; color:#333; }
+        textarea { width:100%; padding:1rem; border:2px solid #e0e0e0; border-radius:12px; font-size:1rem; resize:vertical; min-height:120px; transition:border .3s; }
+        textarea:focus { outline:none; border-color:#00b894; }
+        .btn { background:#00b894; color:#fff; border:none; padding:1rem 2rem; border-radius:12px; font-size:1.1rem; font-weight:600; cursor:pointer; width:100%; transition:transform .2s,box-shadow .2s; }
+        .btn:hover { transform:translateY(-2px); box-shadow:0 4px 12px #00b89440; }
+        .btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+        .result { background:#f8f9fa; border-radius:12px; padding:1.5rem; margin-top:1rem; white-space:pre-wrap; line-height:1.6; display:none; }
+        .result.show { display:block; animation:fadeIn .3s ease; }
+        .spin-wrap { text-align:center; padding:2rem; display:none; }
+        .spin-wrap.show { display:block; }
+        .spinner { border:3px solid #f3f3f3; border-top:3px solid #00b894; border-radius:50%; width:40px; height:40px; animation:spin 1s linear infinite; margin:0 auto 1rem; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        .feats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.8rem; margin-top:1.5rem; }
+        .feat { background:#00b89408; padding:.8rem; border-radius:10px; text-align:center; font-size:.9rem; color:#555; }
+        .feat .icon { display:block; font-size:1.5rem; margin-bottom:.3rem; }
+        .badge { display:inline-block; background:#00b89415; color:#00b894; padding:.2rem .6rem; border-radius:6px; font-size:.75rem; font-weight:600; margin-top:.5rem; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="hdr">
+        <h1>🔥 MIMO World Builder</h1>
+        <p>AI Worldbuilding Assistant</p>
+        <span class="badge">Powered by MiMo V2.5</span>
+    </div>
+    <div class="card">
+        <label for="inp">Enter your input:</label>
+        <textarea id="inp" placeholder="Type something..."></textarea>
+        <br><br>
+        <button class="btn" id="btn" onclick="go()">🚀 Process</button>
+    </div>
+    <div class="spin-wrap" id="ld">
+        <div class="spinner"></div>
+        <p>Processing with MiMo V2.5...</p>
+    </div>
+    <div class="result card" id="res"></div>
+    <div class="feats"><div class="feat"><span class="icon">✨</span><span>Geography Generation</span></div><div class="feat"><span class="icon">✨</span><span>Culture & Society Design</span></div><div class="feat"><span class="icon">✨</span><span>Magic/Tech System Builder</span></div><div class="feat"><span class="icon">✨</span><span>History Timeline</span></div><div class="feat"><span class="icon">✨</span><span>Faction Creator</span></div><div class="feat"><span class="icon">✨</span><span>Language Prototyping</span></div></div>
+</div>
+<script>
+async function go(){
+    const v=document.getElementById('inp').value;
+    if(!v.trim())return alert('Please enter something!');
+    document.getElementById('btn').disabled=true;
+    document.getElementById('ld').classList.add('show');
+    document.getElementById('res').classList.remove('show');
+    try{
+        const r=await fetch('/api/process',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:v})});
+        const d=await r.json();
+        const el=document.getElementById('res');
+        el.innerHTML='<h3 style="margin-bottom:1rem;color:#00b894">Result</h3><p>'+({...(d.answer?{a:d.answer}:{a:d.error||'No response'})}).a+'</p>';
+        el.classList.add('show');
+    }catch(e){alert('Error: '+e.message);}
+    finally{document.getElementById('btn').disabled=false;document.getElementById('ld').classList.remove('show');}
+}
+document.getElementById('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.ctrlKey)go();});
+</script>
+</body>
+</html>
